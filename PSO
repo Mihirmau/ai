@@ -1,0 +1,84 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N=10, D=4;
+
+double fitness(double x[])
+{
+    double cost=0;
+
+    for(int j=0; j<D; j++)
+        cost += x[j]*x[j];
+
+    return cost;
+}
+
+int main()
+{
+    srand(time(0));
+
+    double x[N][D], v[N][D];
+    double pBest[N][D], gBest[D];
+
+    double best=1e18;
+
+    // Initialization
+    for(int i=0; i<N; i++)
+    {
+        for(int j=0; j<D; j++)
+        {
+            x[i][j]=rand()%21-10;
+            v[i][j]=0;
+            pBest[i][j]=x[i][j];
+        }
+
+        if(fitness(x[i])<best)
+        {
+            best=fitness(x[i]);
+
+            for(int j=0; j<D; j++)
+                gBest[j]=x[i][j];
+        }
+    }
+
+    for(int iter=0; iter<100; iter++)
+    {
+        for(int i=0; i<N; i++)
+        {
+            for(int j=0; j<D; j++)
+            {
+                double r1=(double)rand()/RAND_MAX;
+                double r2=(double)rand()/RAND_MAX;
+
+                v[i][j]=0.5*v[i][j]
+                 +2*r1*(pBest[i][j]-x[i][j])
+                 +2*r2*(gBest[j]-x[i][j]);
+
+                x[i][j]+=v[i][j];
+
+                x[i][j]=max(-10.0,
+                           min(10.0,x[i][j]));
+            }
+
+            if(fitness(x[i])<fitness(pBest[i]))
+                for(int j=0; j<D; j++)
+                    pBest[i][j]=x[i][j];
+
+            if(fitness(pBest[i])<best)
+            {
+                best=fitness(pBest[i]);
+
+                for(int j=0; j<D; j++)
+                    gBest[j]=pBest[i][j];
+            }
+        }
+    }
+
+    cout << "Best Solution: ";
+
+    for(int j=0; j<D; j++)
+        cout << gBest[j] << " ";
+
+    cout << "\nFitness: " << best;
+}
