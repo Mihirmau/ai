@@ -1,7 +1,7 @@
+
 #include <iostream>
 #include <vector>
-#include <queue>
-#include <stack>
+#include <deque>
 using namespace std;
 
 vector<int> graph[6] = {
@@ -13,17 +13,26 @@ vector<int> graph[6] = {
     {2, 4}
 };
 
-void BFS(int start, int goal)
+void search(int start, int goal, bool bfs)
 {
-    queue<vector<int>> q;
+    deque<vector<int>> q;
     bool visited[6] = {false};
+    int count = 0;
 
-    q.push({start});
+    q.push_back({start});
 
     while (!q.empty())
     {
-        vector<int> path = q.front();
-        q.pop();
+        vector<int> path;
+
+        if (bfs) {
+            path = q.front();
+            q.pop_front();
+        }
+        else {
+            path = q.back();
+            q.pop_back();
+        }
 
         int node = path.back();
 
@@ -31,79 +40,42 @@ void BFS(int start, int goal)
             continue;
 
         visited[node] = true;
+        count++;
         cout << node << " ";
 
-        if (node == goal)
-        {
+        if (node == goal) {
             cout << "\nPath: ";
+
             for (int x : path)
                 cout << x << " ";
+
+            cout << "\nNodes explored: " << count;
+            cout << "\nEdges: " << path.size()-1;
             return;
         }
 
-        for (int n : graph[node])
-        {
-            if (!visited[n])
-            {
+        for (int n : graph[node]) {
+            if (!visited[n]) {
                 vector<int> p = path;
                 p.push_back(n);
-                q.push(p);
+                q.push_back(p);
             }
         }
     }
-    cout << "No path found";
-}
 
-void DFS(int start, int goal)
-{
-    stack<vector<int>> s;
-    bool visited[6] = {false};
+    cout << "\nNo path found";
 
-    s.push({start});
-
-    while (!s.empty())
-    {
-        vector<int> path = s.top();
-        s.pop();
-
-        int node = path.back();
-
-        if (visited[node])
-            continue;
-
-        visited[node] = true;
-        cout << node << " ";
-
-        if (node == goal)
-        {
-            cout << "\nPath: ";
-            for (int x : path)
-                cout << x << " ";
-            return;
-        }
-
-        for (int i = graph[node].size()-1; i >= 0; i--)
-        {
-            int n = graph[node][i];
-
-            if (!visited[n])
-            {
-                vector<int> p = path;
-                p.push_back(n);
-                s.push(p);
-            }
-        }
-    }
-    cout << "No path found";
+    cout << "\nUnreachable nodes: ";
+    for (int i = 0; i < 6; i++)
+        if (!visited[i])
+            cout << i << " ";
 }
 
 int main()
 {
-    cout << "BFS Traversal: ";
-    BFS(0, 5);
+    cout << "BFS: ";
+    search(0, 5, true);
 
-    cout << "\nDFS Traversal: ";
-    DFS(0, 5);
-
-    return 0;
+    cout << "\n\nDFS: ";
+    search(0, 5, false);
 }
