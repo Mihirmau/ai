@@ -1,0 +1,114 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int n = 4;
+
+int dist[n][n] = {
+    {0,10,20,12},
+    {10,0,25,15},
+    {20,25,0,30},
+    {12,15,30,0}
+};
+
+double pheromone[n][n];
+
+int main()
+{
+    srand(time(0));
+
+    int bestCost = INT_MAX;
+    vector<int> bestPath;
+
+    // Initialize pheromone
+    for(int i=0; i<n; i++)
+        for(int j=0; j<n; j++)
+            pheromone[i][j] = 1;
+
+    for(int iter=0; iter<100; iter++)
+    {
+        // Evaporation
+        for(int i=0; i<n; i++)
+            for(int j=0; j<n; j++)
+                pheromone[i][j] *= 0.9;
+
+        // Generate 10 ants
+        for(int ant=0; ant<10; ant++)
+        {
+            bool visited[n] = {};
+            vector<int> path = {0};
+
+            int current=0, cost=0;
+            visited[0]=true;
+
+            for(int k=1; k<n; k++)
+            {
+                double prob[n] = {};
+                double total=0;
+
+                // Calculate probabilities
+                for(int j=0; j<n; j++)
+                    if(!visited[j])
+                    {
+                        prob[j] =
+                            pheromone[current][j] /
+                            pow(dist[current][j],2);
+
+                        total += prob[j];
+                    }
+
+                // Select next node randomly
+                double r =
+                    (rand()/(RAND_MAX+1.0))*total;
+
+                int next=-1;
+
+                for(int j=0; j<n; j++)
+                    if(!visited[j])
+                    {
+                        next=j;
+                        r-=prob[j];
+
+                        if(r<0)
+                            break;
+                    }
+
+                cost += dist[current][next];
+                path.push_back(next);
+                visited[next]=true;
+                current=next;
+            }
+
+            // Return to starting node
+            cost += dist[current][0];
+            path.push_back(0);
+
+            // Store best solution
+            if(cost<bestCost)
+            {
+                bestCost=cost;
+                bestPath=path;
+            }
+
+            // Pheromone deposition
+            for(int i=0; i<n; i++)
+            {
+                int a=path[i];
+                int b=path[i+1];
+
+                pheromone[a][b] += 100.0/cost;
+                pheromone[b][a] += 100.0/cost;
+            }
+        }
+
+        cout << "Iteration " << iter+1
+             << ": " << bestCost << endl;
+    }
+
+    cout << "Best Path: ";
+
+    for(int x:bestPath)
+        cout << x << " ";
+
+    cout << "\nMinimum Distance: " << bestCost;
+}
