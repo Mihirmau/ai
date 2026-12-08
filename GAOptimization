@@ -1,0 +1,63 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+int target[] = {30,50,40,60};
+
+// Simplified fitness function
+int fitness(vector<int> a)
+{
+    int cost=0;
+
+    for(int i=0; i<4; i++)
+        cost += abs(a[i]-target[i]);
+
+    return cost;
+}
+
+int main()
+{
+    srand(time(0));
+
+    vector<vector<int>> pop(20,vector<int>(4));
+
+    // Initial population
+    for(auto &a:pop)
+        for(int &x:a)
+            x = 10+rand()%81;
+
+    for(int gen=0; gen<1000; gen++)
+    {
+        // Selection
+        sort(pop.begin(),pop.end(),
+            [](vector<int> a, vector<int> b)
+            {
+                return fitness(a)<fitness(b);
+            });
+
+        vector<int> child = pop[0];
+
+        // Crossover
+        for(int i=2; i<4; i++)
+            child[i] = pop[1][i];
+
+        // Mutation
+        if(rand()%100<20)
+            child[rand()%4] = 10+rand()%81;
+
+        // Replacement
+        pop.back() = child;
+    }
+
+    sort(pop.begin(),pop.end(),
+        [](vector<int> a, vector<int> b)
+        {
+            return fitness(a)<fitness(b);
+        });
+
+    cout << "Best timings: ";
+    for(int x:pop[0])
+        cout << x << " ";
+
+    cout << "\nCost: " << fitness(pop[0]);
+}
