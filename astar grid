@@ -1,0 +1,94 @@
+
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main()
+{
+    int grid[6][6] = {
+        {0,0,1,0,0,0},
+        {1,0,1,0,1,0},
+        {0,0,0,0,1,0},
+        {0,1,1,0,0,0},
+        {0,0,0,1,0,0},
+        {0,1,0,0,0,0}
+    };
+
+    int g[6][6], parent[6][6];
+    bool closed[6][6] = {};
+
+    int dx[] = {0,1,0,-1};
+    int dy[] = {1,0,-1,0};
+
+    for(int i=0; i<6; i++)
+        for(int j=0; j<6; j++)
+            g[i][j] = 9999;
+
+    g[0][0] = 0;
+
+    while(true)
+    {
+        int x=-1, y=-1, best=9999;
+
+        // Select minimum f = g + h
+        for(int i=0; i<6; i++)
+            for(int j=0; j<6; j++) {
+                int f = g[i][j]+abs(5-i)+abs(5-j);
+
+                if(!closed[i][j] && f<best) {
+                    best=f;
+                    x=i;
+                    y=j;
+                }
+            }
+
+        if(x==-1) {
+            cout << "No path";
+            return 0;
+        }
+
+        closed[x][y] = true;
+
+        if(x==5 && y==5)
+            break;
+
+        // Explore four directions
+        for(int k=0; k<4; k++)
+        {
+            int a=x+dx[k], b=y+dy[k];
+
+            if(a>=0 && a<6 && b>=0 && b<6)
+                if(grid[a][b]==0 && !closed[a][b])
+                    if(g[x][y]+1<g[a][b]) {
+                        g[a][b]=g[x][y]+1;
+                        parent[a][b]=x*6+y;
+                    }
+        }
+    }
+
+    cout << "Distance: " << g[5][5];
+
+    int x=5, y=5;
+
+    // Mark final path
+    while(x!=0 || y!=0) {
+        grid[x][y]=2;
+        int p=parent[x][y];
+        x=p/6;
+        y=p%6;
+    }
+
+    grid[0][0]=2;
+
+    cout << "\nPath:\n";
+
+    for(int i=0; i<6; i++) {
+        for(int j=0; j<6; j++) {
+            if(grid[i][j]==2)
+                cout << "* ";
+            else
+                cout << grid[i][j] << " ";
+        }
+        cout << endl;
+    }
+}
