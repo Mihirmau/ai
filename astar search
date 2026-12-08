@@ -1,0 +1,78 @@
+
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int graph[5][5] = {
+        {0,1,4,0,0},
+        {1,0,0,2,0},
+        {4,0,0,1,5},
+        {0,2,1,0,3},
+        {0,0,5,3,0}
+    };
+
+    int h[5] = {6,5,3,3,0};
+    int g[5], parent[5];
+    bool closed[5] = {false};
+
+    int start = 0, goal = 4;
+
+    for(int i=0; i<5; i++) {
+        g[i] = 9999;
+        parent[i] = -1;
+    }
+
+    g[start] = 0;
+
+    while(true)
+    {
+        int u = -1, minF = 9999;
+
+        // Select minimum f(n)
+        for(int i=0; i<5; i++)
+            if(!closed[i] && g[i]+h[i]<minF) {
+                minF = g[i]+h[i];
+                u = i;
+            }
+
+        if(u == -1) {
+            cout << "No path found";
+            return 0;
+        }
+
+        closed[u] = true;
+
+        // Update neighbors
+        if(u != goal)
+            for(int v=0; v<5; v++)
+                if(graph[u][v] && !closed[v])
+                    if(g[u]+graph[u][v]<g[v]) {
+                        g[v] = g[u]+graph[u][v];
+                        parent[v] = u;
+                    }
+
+        cout << "\nOPEN: ";
+        for(int i=0; i<5; i++)
+            if(!closed[i] && g[i]!=9999)
+                cout << i << "(" << g[i]+h[i] << ") ";
+
+        cout << "\nCLOSED: ";
+        for(int i=0; i<5; i++)
+            if(closed[i])
+                cout << i << " ";
+
+        if(u == goal)
+            break;
+    }
+
+    cout << "\nCost: " << g[goal];
+
+    int path[5], k=0;
+    for(int i=goal; i!=-1; i=parent[i])
+        path[k++] = i;
+
+    cout << "\nPath: ";
+    for(int i=k-1; i>=0; i--)
+        cout << path[i] << " ";
+}
