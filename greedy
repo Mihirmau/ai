@@ -1,0 +1,72 @@
+
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int graph[5][5] = {
+        {0,1,4,0,0},
+        {1,0,0,2,0},
+        {4,0,0,1,5},
+        {0,2,1,0,3},
+        {0,0,5,3,0}
+    };
+
+    int h[] = {6,5,3,3,0};
+    int parent[5];
+
+    bool open[5] = {};
+    bool closed[5] = {};
+
+    int start = 0, goal = 4;
+    open[start] = true;
+    parent[start] = -1;
+
+    while(true)
+    {
+        int u = -1, best = 9999;
+
+        // Select minimum heuristic
+        for(int i=0; i<5; i++)
+            if(open[i] && h[i]<best) {
+                best = h[i];
+                u = i;
+            }
+
+        if(u == -1) {
+            cout << "No path";
+            return 0;
+        }
+
+        open[u] = false;
+        closed[u] = true;
+
+        cout << u << " ";
+
+        if(u == goal)
+            break;
+
+        // Explore neighbors
+        for(int v=0; v<5; v++)
+            if(graph[u][v] && !closed[v]
+                           && !open[v]) {
+                open[v] = true;
+                parent[v] = u;
+            }
+    }
+
+    int path[5], k=0, cost=0;
+
+    for(int i=goal; i!=-1; i=parent[i]) {
+        path[k++] = i;
+
+        if(parent[i]!=-1)
+            cost += graph[parent[i]][i];
+    }
+
+    cout << "\nPath: ";
+    for(int i=k-1; i>=0; i--)
+        cout << path[i] << " ";
+
+    cout << "\nCost: " << cost;
+}
