@@ -1,0 +1,84 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+int dist[5][5] = {
+    {0,10,15,20,25},
+    {10,0,10,25,30},
+    {15,10,0,10,20},
+    {20,25,10,0,10},
+    {25,30,20,10,0}
+};
+
+// Fitness function
+int fitness(vector<int> a)
+{
+    int cost = dist[0][a[0]];
+
+    for(int i=0; i<3; i++)
+        cost += dist[a[i]][a[i+1]];
+
+    return cost + dist[a[3]][0];
+}
+
+int main()
+{
+    srand(time(0));
+
+    vector<vector<int>> pop;
+
+    // Initial population
+    for(int i=0; i<20; i++)
+    {
+        vector<int> a = {1,2,3,4};
+        random_shuffle(a.begin(),a.end());
+        pop.push_back(a);
+    }
+
+    for(int gen=0; gen<100; gen++)
+    {
+        // Selection
+        sort(pop.begin(),pop.end(),
+            [](vector<int> a, vector<int> b)
+            {
+                return fitness(a)<fitness(b);
+            });
+
+        vector<int> p1 = pop[0];
+        vector<int> p2 = pop[1];
+
+        // Crossover
+        vector<int> child;
+
+        child.push_back(p1[0]);
+        child.push_back(p1[1]);
+
+        for(int x:p2)
+            if(find(child.begin(),child.end(),x)
+               == child.end())
+                child.push_back(x);
+
+        // Mutation
+        if(rand()%100 < 20)
+            swap(child[rand()%4],child[rand()%4]);
+
+        // Replace worst chromosome
+        pop.back() = child;
+
+        cout << "Generation " << gen+1
+             << ": " << fitness(pop[0]) << endl;
+    }
+
+    sort(pop.begin(),pop.end(),
+        [](vector<int> a, vector<int> b)
+        {
+            return fitness(a)<fitness(b);
+        });
+
+    cout << "Best Route: 0 ";
+    for(int x:pop[0])
+        cout << x << " ";
+
+    cout << "0";
+    cout << "\nDistance: " << fitness(pop[0]);
+}
